@@ -16,8 +16,7 @@ import { CacheRequestResult, FetchCachedRequestResult } from "@pezzo/client";
 import { RetrieveCacheRequestDto } from "./dto/retrieve-cache-request.dto";
 import { ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagger";
 
-@UseGuards(ApiKeyAuthGuard)
-@UseGuards(ProjectIdAuthGuard)
+@UseGuards(ApiKeyAuthGuard, ProjectIdAuthGuard)
 @ApiTags("Cache")
 @Controller("/cache/v1")
 export class CacheController {

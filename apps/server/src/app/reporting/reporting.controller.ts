@@ -22,8 +22,7 @@ export class ReportingController {
     private readonly logger: PinoLogger
   ) {}
 
-  @UseGuards(ApiKeyAuthGuard)
-  @UseGuards(ProjectIdAuthGuard)
+  @UseGuards(ApiKeyAuthGuard, ProjectIdAuthGuard)
   @Post("/request")
   @ApiOperation({ summary: "Report a request" })
   @ApiResponse({
