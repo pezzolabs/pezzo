@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Injectable,
   InternalServerErrorException,
+  UnauthorizedException,
 } from "@nestjs/common";
 import { CreateReportDto } from "./dto/create-report.dto";
 import { randomUUID } from "crypto";
@@ -13,6 +14,7 @@ import {
 } from "../common/filters/filter.input";
 import { SortInput } from "../common/filters/sort.input";
 import { ClickHouseService } from "../clickhouse/clickhouse.service";
+import { ProjectsService } from "../identity/projects.service";
 import {
   PaginatedReportsSchema,
   ReportSchema,
@@ -24,7 +26,10 @@ import { PaginatedReportsResult } from "./object-types/request-report-result.mod
 
 @Injectable()
 export class ReportingService {
-  constructor(private clickHouseService: ClickHouseService) {}
+  constructor(
+    private clickHouseService: ClickHouseService,
+    private projectsService: ProjectsService
+  ) {}
 
   async saveReport(
     dto: CreateReportDto,
@@ -69,6 +74,15 @@ export class ReportingService {
       promptId: report.metadata.promptId || null,
     };
 
+    const project = await this.projectsService.getProjectById(
+      ownership.projectId
+    );
+
+    // Same error as a missing project, so other orgs' ids are not revealed.
+    if (!project || project.organizationId !== ownership.organizationId) {
+      throw new UnauthorizedException("Invalid Pezzo Project ID");
+    }
+
     try {
       await this.clickHouseService.client.insert({
         format: "JSONEachRow",
@@ -88,7 +102,8 @@ export class ReportingService {
 
   async getReportById(
     reportId: string,
-    projectId: string
+    projectId: string,
+    organizationId: string
   ): Promise<SerializedReport> {
     const rows = await this.clickHouseService.knex
       .select<ReportSchema[]>("*")
@@ -96,6 +111,7 @@ export class ReportingService {
       .where({
         id: reportId,
         projectId,
+        organizationId,
       })
       .limit(1);
 
@@ -105,12 +121,14 @@ export class ReportingService {
 
   async getReports({
     projectId,
+    organizationId,
     offset,
     limit,
     filters = [],
     sort,
   }: {
     projectId: string;
+    organizationId: string;
     offset: number;
     limit: number;
     filters: FilterInput[];
@@ -125,6 +143,7 @@ export class ReportingService {
       .select(knex.raw("COUNT() as total"))
       .from("reports")
       .where("projectId", projectId)
+      .where("organizationId", organizationId)
       .first();
 
     let query = knex
@@ -145,6 +164,7 @@ export class ReportingService {
       .from("reports");
 
     query = query.where("projectId", "=", projectId);
+    query = query.where("organizationId", "=", organizationId);
 
     for (const filter of filters) {
       try {

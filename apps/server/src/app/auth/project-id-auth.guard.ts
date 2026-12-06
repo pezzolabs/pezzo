@@ -30,7 +30,12 @@ export class ProjectIdAuthGuard implements CanActivate {
     const projectId = req.headers["x-pezzo-project-id"];
     const project = await this.projectsService.getProjectById(projectId);
 
-    if (!project) {
+    // Same error as a missing project, so other orgs' ids are not revealed.
+    if (
+      !project ||
+      !req.organizationId ||
+      project.organizationId !== req.organizationId
+    ) {
       throw new UnauthorizedException("Invalid Pezzo Project ID");
     }
 

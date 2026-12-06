@@ -48,7 +48,8 @@ export class RequestReportsResolver {
 
     const result = await this.reportingService.getReportById(
       data.reportId,
-      data.projectId
+      data.projectId,
+      project.organizationId
     );
 
     console.log(result);
@@ -78,6 +79,7 @@ export class RequestReportsResolver {
 
     const result = await this.reportingService.getReports({
       projectId: data.projectId,
+      organizationId: project.organizationId,
       offset: data.offset,
       limit: data.limit,
       filters: data.filters,
