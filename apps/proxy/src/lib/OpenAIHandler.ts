@@ -54,9 +54,16 @@ export class OpenAIV1Handler {
       originalRequest.headers["x-pezzo-properties"] !== undefined;
 
     if (hasProperties) {
-      properties = JSON.parse(
+      properties = parseProperties(
         originalRequest.headers["x-pezzo-properties"] as string
       );
+
+      if (!properties) {
+        originalResponse
+          .status(400)
+          .send("Invalid x-pezzo-properties header: expected a JSON object");
+        return;
+      }
     }
 
     const baseMetadata: any = {
@@ -159,5 +166,18 @@ export class OpenAIV1Handler {
     } catch (error) {
       console.error("Error reporting prompt execution", error);
     }
+  }
+}
+
+function parseProperties(header: string): Record<string, unknown> | null {
+  try {
+    const parsed = JSON.parse(header);
+    return typeof parsed === "object" &&
+      parsed !== null &&
+      !Array.isArray(parsed)
+      ? parsed
+      : null;
+  } catch {
+    return null;
   }
 }
