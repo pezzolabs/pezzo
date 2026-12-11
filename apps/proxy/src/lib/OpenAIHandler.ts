@@ -89,7 +89,7 @@ export class OpenAIV1Handler {
         originalRequest.body
       );
 
-      if (cachedRequest.hit === true) {
+      if (cachedRequest?.hit === true) {
         baseReport.cacheHit = true;
 
         console.log("cachedRequest", cachedRequest);
