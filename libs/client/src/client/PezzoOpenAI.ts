@@ -114,7 +114,7 @@ class Completions {
 
       const cachedRequest = await this.pezzo.fetchCachedRequest(requestBody);
 
-      if (cachedRequest.hit === true) {
+      if (cachedRequest?.hit === true) {
         baseReport.cacheHit = true;
         response = {
           ...cachedRequest.data,
