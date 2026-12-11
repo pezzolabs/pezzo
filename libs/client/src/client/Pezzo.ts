@@ -29,7 +29,6 @@ export class Pezzo {
       apiKey: options.apiKey || process.env["PEZZO_API_KEY"],
       projectId: options.projectId || process.env["PEZZO_PROJECT_ID"],
       environment: options.environment || process.env["PEZZO_ENVIRONMENT"],
-      ...options,
     };
   }
 
